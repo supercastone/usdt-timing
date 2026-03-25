@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USDT Timing</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    :root {
+      --black:   #000000;
+      --gray1:   #1c1c1e;
+      --gray2:   #2c2c2e;
+      --gray3:   #3a3a3c;
+      --gray4:   #636366;
+      --gray5:   #8e8e93;
+      --white:   #ffffff;
+      --purple:  #bf5af2;
+      --purple2: #9b42d4;
+      --green:   #30d158;
+      --yellow:  #ffd60a;
+      --orange:  #ff9f0a;
+      --red:     #ff453a;
+      --text:    #f5f5f7;
+      --sub:     #86868b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    html, body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky; top: 0; z-index: 99;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px; height: 52px;
+    }
+    .nav-title {
+      font-size: 0.82em; font-weight: 500; color: var(--sub);
+      letter-spacing: 0.01em;
+    }
+    .nav-live {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.72em; font-weight: 500; color: var(--green);
+    }
+    .dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .nav-time { font-size: 0.72em; color: var(--gray4); }
+
+    /* ─── HERO ─── */
+    .hero {
+      padding: 88px 28px 72px;
+      max-width: 980px; margin: 0 auto;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.72em; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2.8em, 6vw, 4.8em);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--purple); }
+    .hero p {
+      font-size: clamp(1em, 2vw, 1.2em);
+      font-weight: 400;
+      color: var(--sub);
+      line-height: 1.7;
+      max-width: 520px; margin: 0 auto;
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      max-width: 980px; margin: 0 auto 2px;
+      padding: 0 20px;
+    }
+
+    /* ─── BIG STATS ROW ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-bottom: 2px;
+    }
+    @media(max-width:640px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+
+    .stat-cell {
+      background: var(--gray1);
+      padding: 28px 22px;
+      display: flex; flex-direction: column;
+    }
+    .stat-cell:first-child { border-radius: 16px 0 0 16px; }
+    .stat-cell:last-child  { border-radius: 0 16px 16px 0; }
+    @media(max-width:640px) {
+      .stat-cell:first-child { border-radius: 16px 0 0 0; }
+      .stat-cell:nth-child(2){ border-radius: 0 16px 0 0; }
+      .stat-cell:nth-child(3){ border-radius: 0 0 0 16px; }
+      .stat-cell:last-child  { border-radius: 0 0 16px 0; }
+    }
+    .stat-label {
+      font-size: 0.7em; font-weight: 500;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--gray5); margin-bottom: 10px;
+    }
+    .stat-value {
+      font-size: 2.1em; font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-sub { font-size: 0.72em; color: var(--gray5); margin-top: 4px; }
+
+    /* ─── BREAKDOWN PILL ─── */
+    .breakdown {
+      background: var(--gray1);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    .bk-item { text-align: center; padding: 0 32px; }
+    .bk-label { font-size: 0.68em; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray5); margin-bottom: 8px; }
+    .bk-value { font-size: 2.6em; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+    .bk-hint  { font-size: 0.68em; color: var(--gray4); margin-top: 6px; }
+    .bk-op    { font-size: 2em; font-weight: 200; color: var(--gray3); padding-bottom: 16px; }
+    .bk-sep   { width: 1px; height: 56px; background: var(--gray2); margin: 0 4px; }
+
+    .fixed-val { color: var(--purple); }
+
+    /* ─── SCORE CARD ─── */
+    .score-section {
+      background: var(--gray1);
+      border-radius: 16px;
+      padding: 52px 40px;
+      margin-bottom: 2px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .score-glow {
+      position: absolute; inset: 0; border-radius: 16px;
+      opacity: 0; transition: opacity .6s;
+      pointer-events: none;
+    }
+    .score-section.good .score-glow { background: radial-gradient(ellipse at 50% -20%, rgba(48,209,88,.12) 0%, transparent 65%); opacity: 1; }
+    .score-section.warn .score-glow { background: radial-gradient(ellipse at 50% -20%, rgba(255,214,10,.10) 0%, transparent 65%); opacity: 1; }
+    .score-section.bad  .score-glow { background: radial-gradient(ellipse at 50% -20%, rgba(255,69,58,.10) 0%, transparent 65%); opacity: 1; }
+
+    .score-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.72em; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      border-radius: 99px; padding: 5px 14px; margin-bottom: 28px;
+      position: relative;
+    }
+    .chip-good   { color: var(--green);  background: rgba(48,209,88,.12);  border: 1px solid rgba(48,209,88,.2); }
+    .chip-warn   { color: var(--orange); background: rgba(255,159,10,.10); border: 1px solid rgba(255,159,10,.2); }
+    .chip-bad    { color: var(--red);    background: rgba(255,69,58,.10);  border: 1px solid rgba(255,69,58,.2); }
+
+    .score-number {
+      font-size: clamp(4em, 10vw, 7em);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .score-label { font-size: 1em; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 10px; position: relative; }
+    .score-desc  { font-size: 0.9em; color: var(--sub); line-height: 1.65; position: relative; }
+    .score-desc b { color: rgba(245,245,247,.75); font-weight: 600; }
+
+    /* track */
+    .track-wrap { margin: 32px auto 0; max-width: 440px; position: relative; }
+    .track      { height: 4px; background: var(--gray2); border-radius: 99px; overflow: hidden; }
+    .track-fill { height: 100%; border-radius: 99px; transition: width .8s cubic-bezier(.4,0,.2,1), background .5s; }
+    .track-labs { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.65em; color: var(--gray4); }
+
+    /* ─── CALCULATOR ─── */
+    .calc-section {
+      background: var(--gray1);
+      border-radius: 16px;
+      padding: 36px 32px;
+      margin-bottom: 2px;
+    }
+    .sec-label {
+      font-size: 0.68em; font-weight: 600;
+      letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--gray5); margin-bottom: 24px;
+    }
+    .inp-line {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .inp-line label { font-size: 0.9em; color: var(--sub); min-width: 130px; }
+    .inp-line input {
+      background: var(--gray2);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--white);
+      font-family: inherit; font-size: 1em; font-weight: 500;
+      width: 180px; outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    .inp-line input::placeholder { color: var(--gray4); }
+    .inp-line input:focus { border-color: var(--purple); background: rgba(191,90,242,.06); }
+    .inp-line .unit { font-size: 0.9em; color: var(--gray5); }
+
+    .r-table { display: none; margin-top: 28px; }
+    .r-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--gray2);
+      font-size: 0.9em;
+    }
+    .r-row:last-child { border-bottom: none; }
+    .r-row .rl { color: var(--sub); }
+    .r-row .rv { font-weight: 500; }
+    .r-row.big { padding: 16px 0; }
+    .r-row.big .rl { font-size: 1em; font-weight: 600; color: var(--text); }
+    .r-row.big .rv { font-size: 1.1em; font-weight: 700; color: var(--white); }
+    .r-row.loss .rv { color: var(--red); }
+    .r-row.note .rl, .r-row.note .rv { font-size: 0.78em; color: var(--gray4); font-style: italic; }
+
+    /* ─── CHART ─── */
+    .chart-section {
+      background: var(--gray1);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 2px;
+    }
+    .chart-bars {
+      display: flex; align-items: flex-end; gap: 5px;
+      height: 64px; margin: 18px 0 8px;
+    }
+    .cbar {
+      flex: 1; border-radius: 4px 4px 0 0;
+      background: var(--gray2);
+      min-height: 4px;
+      transition: height .4s cubic-bezier(.4,0,.2,1);
+      cursor: default;
+    }
+    .cbar:last-child { background: var(--purple); }
+    .cbar:hover { opacity: .75; }
+    .chart-axis { display: flex; justify-content: space-between; font-size: 0.65em; color: var(--gray4); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      max-width: 980px; margin: 28px auto 0;
+      padding: 0 20px;
+      text-align: center;
+      font-size: 0.72em; color: var(--gray4);
+      line-height: 1.8;
+    }
+
+    /* colors */
+    .cg { color: var(--green); }
+    .cy { color: var(--yellow); }
+    .co { color: var(--orange); }
+    .cr { color: var(--red); }
+    .cp { color: var(--purple); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-title">USDT Timing Analyzer</span>
+  <span class="nav-live"><span class="dot"></span>실시간</span>
+  <span class="nav-time" id="nav-time">—</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">실시간 환율 · 프리미엄 분석</div>
+  <h1>현금 → USDT<br><span>최적의 순간</span>을 찾다</h1>
+  <p>고정 수수료 3.2%는 어쩔 수 없지만,<br>국내 USDT 프리미엄은 타이밍으로 줄일 수 있습니다.</p>
+</div>
+
+<!-- STATS -->
+<section>
+  <div class="stats-row">
+    <div class="stat-cell">
+      <div class="stat-label">달러 / 원 기준환율</div>
+      <div class="stat-value cp" id="v-usd">—</div>
+      <div class="stat-sub">원 / 1 USD</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">업비트 USDT / KRW</div>
+      <div class="stat-value" id="v-usdt">—</div>
+      <div class="stat-sub">원 / 1 USDT · 실시간</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">국내 USDT 프리미엄</div>
+      <div class="stat-value" id="v-prem">—</div>
+      <div class="stat-sub">타이밍으로 줄이는 부분</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">총 부담 비용</div>
+      <div class="stat-value" id="v-total">—</div>
+      <div class="stat-sub">수수료 3.2% + 프리미엄</div>
+    </div>
+  </div>
+</section>
+
+<!-- BREAKDOWN -->
+<section>
+  <div class="breakdown">
+    <div class="bk-item">
+      <div class="bk-label">고정 수수료</div>
+      <div class="bk-value fixed-val">3.2%</div>
+      <div class="bk-hint">항상 발생 · 피할 수 없음</div>
+    </div>
+    <div class="bk-op">+</div>
+    <div class="bk-item">
+      <div class="bk-label">국내 USDT 프리미엄</div>
+      <div class="bk-value" id="bk-prem">—</div>
+      <div class="bk-hint">타이밍으로 최소화 가능</div>
+    </div>
+    <div class="bk-op">=</div>
+    <div class="bk-sep"></div>
+    <div class="bk-item">
+      <div class="bk-label">지금 총 부담</div>
+      <div class="bk-value" id="bk-total">—</div>
+      <div class="bk-hint">최적 시 3.2%</div>
+    </div>
+  </div>
+</section>
+
+<!-- SCORE -->
+<section>
+  <div class="score-section" id="score-sec">
+    <div class="score-glow"></div>
+    <div class="score-chip" id="score-chip">⏳ 분석 중</div>
+    <div class="score-number" id="score-num">—</div>
+    <div class="score-label" id="score-lbl">데이터를 불러오는 중입니다</div>
+    <div class="score-desc" id="score-desc">잠시만 기다려주세요.</div>
+    <div class="track-wrap">
+      <div class="track"><div class="track-fill" id="track" style="width:0%"></div></div>
+      <div class="track-labs"><span>최적 (프리미엄 0%)</span><span>보통</span><span>불리</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section>
+  <div class="calc-section">
+    <div class="sec-label">결제 금액 계산기</div>
+    <div class="inp-line">
+      <label>USDT 결제 금액</label>
+      <input type="number" id="inp" placeholder="예: 500" min="1" oninput="calc()">
+      <span class="unit">USDT</span>
+    </div>
+    <div class="r-table" id="rtable">
+      <div class="r-row"><span class="rl">업비트 USDT 단가</span><span class="rv" id="r1">—</span></div>
+      <div class="r-row"><span class="rl">원화 기본 금액</span><span class="rv" id="r2">—</span></div>
+      <div class="r-row"><span class="rl">고정 수수료 3.2%</span><span class="rv" id="r3">—</span></div>
+      <div class="r-row big"><span class="rl">총 필요 원화</span><span class="rv" id="r4">—</span></div>
+      <div class="r-row loss"><span class="rl">달러 기준 적정가 대비 초과 비용</span><span class="rv" id="r5">—</span></div>
+      <div class="r-row note"><span class="rl">※ 프리미엄 0%일 때 최소 비용 (수수료만)</span><span class="rv" id="r6">—</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHART -->
+<section>
+  <div class="chart-section">
+    <div class="sec-label">국내 USDT 프리미엄 추이 · 최근 20회</div>
+    <div class="chart-bars" id="chart"><span style="color:var(--gray4);font-size:.8em">데이터 축적 중...</span></div>
+    <div class="chart-axis"><span>오래됨</span><span>지금</span></div>
+  </div>
+</section>
+
+<footer>
+  마지막 업데이트: <span id="last">—</span> &nbsp;·&nbsp; 60초마다 자동 갱신<br>
+  환율 데이터: open.er-api.com (일 1회 업데이트) &nbsp;·&nbsp; USDT 가격: 업비트 실시간 API
+</footer>
+
+<script>
+  const FEE = 0.032;
+  let usd = null, usdt = null, hist = [];
+
+  async function refresh() {
+    await Promise.allSettled([
+      fetch('https://api.upbit.com/v1/ticker?markets=KRW-USDT')
+        .then(r=>r.json()).then(d=>{ usdt = d[0].trade_price; }).catch(()=>{}),
+      fetch('https://open.er-api.com/v6/latest/USD')
+        .then(r=>r.json()).then(d=>{ usd = d.rates.KRW; }).catch(()=>{})
+    ]);
+    render();
+  }
+
+  function render() {
+    const now = new Date().toLocaleTimeString('ko-KR');
+    document.getElementById('nav-time').textContent = now;
+    document.getElementById('last').textContent     = now;
+
+    if (!usd || !usdt) return;
+
+    const prem  = (usdt / usd - 1) * 100;
+    const total = prem + FEE * 100;
+
+    hist.push(prem);
+    if (hist.length > 20) hist.shift();
+
+    // stats
+    setText('v-usd',   f(usd,1),          'cp');
+    setText('v-usdt',  f(usdt,0),          '');
+    setText('v-prem',  sgn(prem,2)+'%',    cls(prem));
+    setText('v-total', '+'+total.toFixed(2)+'%', cls(prem));
+
+    // breakdown
+    setText('bk-prem',  sgn(prem,2)+'%',   cls(prem));
+    setText('bk-total', '+'+total.toFixed(2)+'%', cls(prem));
+
+    // score
+    const sec   = document.getElementById('score-sec');
+    const chip  = document.getElementById('score-chip');
+    const num   = document.getElementById('score-num');
+    const lbl   = document.getElementById('score-lbl');
+    const desc  = document.getElementById('score-desc');
+    const track = document.getElementById('track');
+
+    sec.className = 'score-section';
+    let chipCls, chipTxt, numCls, title, msg, tw, tc;
+
+    if (prem < 0.3) {
+      sec.classList.add('good');
+      chipCls='chip-good'; chipTxt='🟢 최적 타이밍';
+      numCls='cg'; title='지금 바꾸세요';
+      msg=`국내 프리미엄 <b>+${prem.toFixed(2)}%</b> — 거의 최적 상태입니다.<br>고정 수수료 포함 총 부담 <b>+${total.toFixed(2)}%</b>`;
+      tw=3; tc='var(--green)';
+    } else if (prem < 1.0) {
+      sec.classList.add('good');
+      chipCls='chip-good'; chipTxt='🟡 유리한 편';
+      numCls='cg'; title='좋은 타이밍입니다';
+      msg=`국내 프리미엄 <b>+${prem.toFixed(2)}%</b> — 양호한 수준입니다.<br>고정 수수료 포함 총 부담 <b>+${total.toFixed(2)}%</b>`;
+      tw=Math.round(prem/5*100); tc='#a3e635';
+    } else if (prem < 2.5) {
+      sec.classList.add('warn');
+      chipCls='chip-warn'; chipTxt='🟠 보통';
+      numCls='co'; title='조금 더 기다려보세요';
+      msg=`국내 프리미엄 <b>+${prem.toFixed(2)}%</b> — 평균 수준입니다.<br>고정 수수료 포함 총 부담 <b>+${total.toFixed(2)}%</b>`;
+      tw=Math.round(prem/5*100); tc='var(--orange)';
+    } else {
+      sec.classList.add('bad');
+      chipCls='chip-bad'; chipTxt='🔴 불리한 타이밍';
+      numCls='cr'; title='타이밍을 기다리세요';
+      msg=`국내 프리미엄 <b>+${prem.toFixed(2)}%</b> — 높은 수준입니다.<br>고정 수수료 포함 총 부담 <b>+${total.toFixed(2)}%</b>`;
+      tw=Math.min(96,Math.round(prem/5*100)); tc='var(--red)';
+    }
+
+    chip.className = 'score-chip '+chipCls;
+    chip.textContent = chipTxt;
+    num.className = 'score-number '+numCls;
+    num.textContent = '+'+total.toFixed(2)+'%';
+    lbl.textContent = title;
+    desc.innerHTML = msg;
+    track.style.width = tw+'%';
+    track.style.background = tc;
+
+    renderChart();
+    calc();
+  }
+
+  function renderChart() {
+    const el = document.getElementById('chart');
+    if (hist.length < 2) return;
+    const mx = Math.max(...hist), mn = Math.min(...hist);
+    const range = mx-mn || 0.5;
+    el.innerHTML = hist.map((v,i)=>{
+      const h = Math.max(4, Math.round(((v-mn)/range)*60));
+      return `<div class="cbar" style="height:${h}px" title="${v.toFixed(2)}%"></div>`;
+    }).join('');
+  }
+
+  function calc() {
+    const amt = parseFloat(document.getElementById('inp').value);
+    const tbl = document.getElementById('rtable');
+    if (!amt||!usdt||!usd||amt<=0) { tbl.style.display='none'; return; }
+    const base=amt*usdt, fee=base*FEE, tot=base+fee;
+    const fair=amt*usd, minC=fair*(1+FEE);
+    const diff=tot-fair, diffP=(diff/fair*100).toFixed(2);
+    tbl.style.display='block';
+    document.getElementById('r1').textContent = f(usdt,0)+' 원';
+    document.getElementById('r2').textContent = f(base,0)+' 원';
+    document.getElementById('r3').textContent = f(fee,0)+' 원';
+    document.getElementById('r4').textContent = f(tot,0)+' 원';
+    document.getElementById('r5').textContent = `+${f(diff,0)} 원  (${diffP}%)`;
+    document.getElementById('r6').textContent = f(minC,0)+' 원';
+  }
+
+  function setText(id, text, c) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = el.className.replace(/\b(cg|cy|co|cr|cp)\b/g,'').trim() + (c?' '+c:'');
+  }
+  function f(n,d)   { return n.toLocaleString('ko-KR',{maximumFractionDigits:d}); }
+  function sgn(v,d) { return (v>=0?'+':'')+v.toFixed(d); }
+  function cls(p)   { return p<0.3?'cg':p<2.5?'co':'cr'; }
+
+  refresh();
+  setInterval(refresh, 60000);
+</script>
+</body>
+</html>
